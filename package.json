@@ -1,0 +1,64 @@
+{
+  "name": "@samuelluo/changeset-conventional-commits-root",
+  "version": "1.0.0",
+  "description": "Generate Changesets from conventional commits, including a package at the repository root",
+  "keywords": [
+    "changeset",
+    "changesets",
+    "conventional commits"
+  ],
+  "homepage": "https://github.com/Samuel-luo/changeset-conventional-commits",
+  "bugs": {
+    "url": "https://github.com/Samuel-luo/changeset-conventional-commits/issues"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Samuel Luo",
+    "url": "https://github.com/Samuel-luo"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Samuel-luo/changeset-conventional-commits.git"
+  },
+  "bin": {
+    "changeset-conventional": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "vite build",
+    "test": "vitest run",
+    "lint": "oxlint",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "typecheck": "tsc --noEmit",
+    "ci:version": "changeset version && pnpm install --lockfile-only",
+    "ci:publish": "changeset publish"
+  },
+  "dependencies": {
+    "@changesets/read": "^1.1.0",
+    "@changesets/write": "^1.1.0",
+    "@manypkg/get-packages": "^3.1.0"
+  },
+  "devDependencies": {
+    "@changesets/changelog-github": "^2.0.1",
+    "@changesets/cli": "^3.1.0",
+    "@changesets/types": "^7.1.0",
+    "@types/node": "^24.19.5",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": "^22.11 || ^24 || >=26"
+  },
+  "packageManager": "pnpm@12.29.0"
+}
