@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ChangesetConventionalCommit } from "../types/index.ts";
 import {
   associateCommitsToConventionalCommitMessages,
+  commitSummary,
   difference,
   fileBelongsToPackage,
   getRepoRoot,
@@ -179,6 +180,20 @@ describe("associate-commits-to-conventional-commit-messages", () => {
         commitHashes: ["hash2"],
       },
     ]);
+  });
+});
+
+describe("commit-summary", () => {
+  const hash = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+
+  it("puts a 7 character hash on the subject line", () => {
+    expect(commitSummary("feat: add something", [hash])).toEqual("feat: add something (0123456)");
+  });
+
+  it("keeps the body on the following lines", () => {
+    expect(commitSummary("feat: add something\n\nMore detail.", [hash])).toEqual(
+      "feat: add something (0123456)\n\nMore detail.",
+    );
   });
 });
 

@@ -86,6 +86,15 @@ export const fileBelongsToPackage = (file: string, pkgPath: string, nestedPackag
   return normalizedFile === pkgPath || normalizedFile.startsWith(`${pkgPath}/`);
 };
 
+// GitHub and GitLab turn a commit SHA of at least 7 hex characters into a link.
+const clickableCommitHashLength = 7;
+
+export const commitSummary = (message: string, commitHashes: string[]) => {
+  const [subject, ...body] = message.split("\n");
+  const hashes = commitHashes.map((hash) => hash.slice(0, clickableCommitHashLength)).join(", ");
+  return [`${subject} (${hashes})`, ...body].join("\n");
+};
+
 export const conventionalMessagesWithCommitsToChangesets = (
   conventionalMessagesToCommits: ConventionalMessagesToCommits[],
   options: { ignoredFiles?: (string | RegExp)[]; packages: ManyPkgPackage[] },
@@ -125,7 +134,7 @@ export const conventionalMessagesWithCommitsToChangesets = (
                 : "patch",
           };
         }),
-        summary: entry.changelogMessage,
+        summary: commitSummary(entry.changelogMessage, entry.commitHashes),
         packagesChanged,
       };
     })
