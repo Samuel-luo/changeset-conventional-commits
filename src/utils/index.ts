@@ -50,11 +50,21 @@ export const isConventionalCommit = (commit: string) => {
   );
 };
 
+const releaseCommitTypes = ['feat', 'fix', 'perf', 'revert'];
+
+export const isReleaseCommit = (commit: string) => {
+  if (!isConventionalCommit(commit)) return false;
+  if (isBreakingChange(commit)) return true;
+  return releaseCommitTypes.some((commitType) =>
+    commit.match(new RegExp(`^${commitType}(?:(.*))?!?:`)),
+  );
+};
+
 export const associateCommitsToConventionalCommitMessages = (
   commits: Commit[],
 ): ConventionalMessagesToCommits[] => {
   return commits.reduce((acc, curr) => {
-    if (!isConventionalCommit(curr.commitMessage)) {
+    if (!isReleaseCommit(curr.commitMessage)) {
       return acc;
     }
     return [
@@ -120,7 +130,7 @@ export const conventionalMessagesWithCommitsToChangesets = (
   const nestedPackagePaths = packagePaths.map((item) => item.relativePath).filter(Boolean);
   return conventionalMessagesToCommits
     .map((entry) => {
-      if (!isConventionalCommit(entry.changelogMessage)) {
+      if (!isReleaseCommit(entry.changelogMessage)) {
         return null;
       }
       const filesChanged = getFilesChangedSince({

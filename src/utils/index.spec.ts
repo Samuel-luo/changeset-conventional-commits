@@ -202,6 +202,37 @@ describe('associate-commits-to-conventional-commit-messages', () => {
       },
     ]);
   });
+  it('drops a commit type that does not change the published package', () => {
+    expect(
+      associateCommitsToConventionalCommitMessages([
+        {
+          commitHash: 'hash1',
+          commitMessage: 'chore: version package',
+        },
+        {
+          commitHash: 'hash2',
+          commitMessage: 'docs: update readme',
+        },
+        {
+          commitHash: 'hash3',
+          commitMessage: 'perf: speed up lookup',
+        },
+        {
+          commitHash: 'hash4',
+          commitMessage: 'docs!: remove the public api',
+        },
+      ]),
+    ).toEqual([
+      {
+        changelogMessage: 'perf: speed up lookup',
+        commitHashes: ['hash3'],
+      },
+      {
+        changelogMessage: 'docs!: remove the public api',
+        commitHashes: ['hash4'],
+      },
+    ]);
+  });
 });
 
 describe('commit-summary', () => {
