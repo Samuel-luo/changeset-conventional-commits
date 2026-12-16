@@ -2,20 +2,20 @@
 // Copyright (c) 2023 Chathu Vishawjith
 // https://github.com/iamchathu/changeset-conventional-commits
 // Released under the MIT License. See LICENSE.
-import readChangeset from "@changesets/read";
-import writeChangeset from "@changesets/write";
-import { getPackagesSync } from "@manypkg/get-packages";
-import { execSync } from "child_process";
-import fs from "fs";
-import path from "path";
+import readChangeset from '@changesets/read';
+import writeChangeset from '@changesets/write';
+import { getPackagesSync } from '@manypkg/get-packages';
+import { execSync } from 'child_process';
+import fs from 'fs';
+import path from 'path';
 import {
   associateCommitsToConventionalCommitMessages,
   conventionalMessagesWithCommitsToChangesets,
   difference,
   getCommitsSinceRef,
-} from "./utils/index.ts";
+} from './utils/index.ts';
 
-const CHANGESET_CONFIG_LOCATION = path.join(".changeset", "config.json");
+const CHANGESET_CONFIG_LOCATION = path.join('.changeset', 'config.json');
 
 const conventionalCommitChangeset = async (
   cwd: string = process.cwd(),
@@ -24,8 +24,10 @@ const conventionalCommitChangeset = async (
   const packages = getPackagesSync(cwd).packages.filter(
     (pkg) => !pkg.packageJson.private && Boolean(pkg.packageJson.version),
   );
-  const changesetConfig = JSON.parse(fs.readFileSync(path.join(cwd, CHANGESET_CONFIG_LOCATION)).toString());
-  const { baseBranch = "main" } = changesetConfig;
+  const changesetConfig = JSON.parse(
+    fs.readFileSync(path.join(cwd, CHANGESET_CONFIG_LOCATION)).toString(),
+  );
+  const { baseBranch = 'main' } = changesetConfig;
 
   const commitsSinceBase = getCommitsSinceRef(baseBranch);
 
@@ -34,16 +36,21 @@ const conventionalCommitChangeset = async (
     commitMessage: execSync(`git log -n 1 --pretty=format:%B ${commitHash}`).toString(),
   }));
 
-  const changelogMessagesWithAssociatedCommits = associateCommitsToConventionalCommitMessages(commitsWithMessages);
+  const changelogMessagesWithAssociatedCommits =
+    associateCommitsToConventionalCommitMessages(commitsWithMessages);
 
-  const changesets = conventionalMessagesWithCommitsToChangesets(changelogMessagesWithAssociatedCommits, {
-    ignoredFiles: options.ignoredFiles,
-    packages,
-  });
+  const changesets = conventionalMessagesWithCommitsToChangesets(
+    changelogMessagesWithAssociatedCommits,
+    {
+      ignoredFiles: options.ignoredFiles,
+      packages,
+    },
+  );
 
   const currentChangesets = await readChangeset(cwd);
 
-  const newChangesets = currentChangesets.length === 0 ? changesets : difference(changesets, currentChangesets);
+  const newChangesets =
+    currentChangesets.length === 0 ? changesets : difference(changesets, currentChangesets);
 
   newChangesets.forEach((changeset) => writeChangeset(changeset, cwd));
 };

@@ -1,9 +1,9 @@
 // Copyright (c) 2023 Chathu Vishawjith
 // https://github.com/iamchathu/changeset-conventional-commits
 // Released under the MIT License. See LICENSE.
-import type { Changeset } from "@changesets/types";
-import { execSync } from "child_process";
-import type { ManyPkgPackage } from "../types/index.ts";
+import type { Changeset } from '@changesets/types';
+import { execSync } from 'child_process';
+import type { ManyPkgPackage } from '../types/index.ts';
 
 interface Commit {
   commitHash: string;
@@ -21,32 +21,38 @@ interface ConventionalMessagesToCommits {
  * "section" is currently unused but is left in, with the intent to update changeset changelog generation once more fleshed out
  */
 const defaultCommitTypes = [
-  { type: "feat", section: "Features" },
-  { type: "feature", section: "Features" },
-  { type: "fix", section: "Bug Fixes" },
-  { type: "perf", section: "Performance Improvements" },
-  { type: "revert", section: "Reverts" },
-  { type: "docs", section: "Documentation" },
-  { type: "style", section: "Styles" },
-  { type: "chore", section: "Miscellaneous Chores" },
-  { type: "refactor", section: "Code Refactoring" },
-  { type: "test", section: "Tests" },
-  { type: "build", section: "Build System" },
-  { type: "ci", section: "Continuous Integration" },
+  { type: 'feat', section: 'Features' },
+  { type: 'feature', section: 'Features' },
+  { type: 'fix', section: 'Bug Fixes' },
+  { type: 'perf', section: 'Performance Improvements' },
+  { type: 'revert', section: 'Reverts' },
+  { type: 'docs', section: 'Documentation' },
+  { type: 'style', section: 'Styles' },
+  { type: 'chore', section: 'Miscellaneous Chores' },
+  { type: 'refactor', section: 'Code Refactoring' },
+  { type: 'test', section: 'Tests' },
+  { type: 'build', section: 'Build System' },
+  { type: 'ci', section: 'Continuous Integration' },
 ];
 
 export const isBreakingChange = (commit: string) => {
   return (
-    commit.includes("BREAKING CHANGE:") ||
-    defaultCommitTypes.some((commitType) => commit.match(new RegExp(`^${commitType.type}(?:(.*))?!:`)))
+    commit.includes('BREAKING CHANGE:') ||
+    defaultCommitTypes.some((commitType) =>
+      commit.match(new RegExp(`^${commitType.type}(?:(.*))?!:`)),
+    )
   );
 };
 
 export const isConventionalCommit = (commit: string) => {
-  return defaultCommitTypes.some((commitType) => commit.match(new RegExp(`^${commitType.type}(?:(.*))?!?:`)));
+  return defaultCommitTypes.some((commitType) =>
+    commit.match(new RegExp(`^${commitType.type}(?:(.*))?!?:`)),
+  );
 };
 
-export const associateCommitsToConventionalCommitMessages = (commits: Commit[]): ConventionalMessagesToCommits[] => {
+export const associateCommitsToConventionalCommitMessages = (
+  commits: Commit[],
+): ConventionalMessagesToCommits[] => {
   return commits.reduce((acc, curr) => {
     if (!isConventionalCommit(curr.commitMessage)) {
       return acc;
@@ -62,26 +68,32 @@ export const associateCommitsToConventionalCommitMessages = (commits: Commit[]):
 };
 
 export const getFilesChangedSince = (opts: { from: string; to: string }) => {
-  return execSync(`git diff --name-only ${opts.from}~1...${opts.to}`).toString().trim().split("\n");
+  return execSync(`git diff --name-only ${opts.from}~1...${opts.to}`).toString().trim().split('\n');
 };
 
 export const getRepoRoot = () => {
-  return execSync("git rev-parse --show-toplevel").toString().trim().replace(/\n|\r/g, "");
+  return execSync('git rev-parse --show-toplevel').toString().trim().replace(/\n|\r/g, '');
 };
 
 export const relativePackagePath = (pkgDir: string, repoRoot: string) => {
-  const normalizedPkg = pkgDir.replace(/\\/g, "/").replace(/\/$/, "");
-  const normalizedRoot = repoRoot.replace(/\\/g, "/").replace(/\/$/, "");
-  if (normalizedPkg === normalizedRoot) return "";
+  const normalizedPkg = pkgDir.replace(/\\/g, '/').replace(/\/$/, '');
+  const normalizedRoot = repoRoot.replace(/\\/g, '/').replace(/\/$/, '');
+  if (normalizedPkg === normalizedRoot) return '';
   const prefix = `${normalizedRoot}/`;
   return normalizedPkg.startsWith(prefix) ? normalizedPkg.slice(prefix.length) : normalizedPkg;
 };
 
-export const fileBelongsToPackage = (file: string, pkgPath: string, nestedPackagePaths: string[]) => {
-  const normalizedFile = file.replace(/\\/g, "/");
+export const fileBelongsToPackage = (
+  file: string,
+  pkgPath: string,
+  nestedPackagePaths: string[],
+) => {
+  const normalizedFile = file.replace(/\\/g, '/');
   if (!normalizedFile) return false;
-  if (pkgPath === "") {
-    return !nestedPackagePaths.some((nested) => normalizedFile === nested || normalizedFile.startsWith(`${nested}/`));
+  if (pkgPath === '') {
+    return !nestedPackagePaths.some(
+      (nested) => normalizedFile === nested || normalizedFile.startsWith(`${nested}/`),
+    );
   }
   return normalizedFile === pkgPath || normalizedFile.startsWith(`${pkgPath}/`);
 };
@@ -90,9 +102,9 @@ export const fileBelongsToPackage = (file: string, pkgPath: string, nestedPackag
 const clickableCommitHashLength = 7;
 
 export const commitSummary = (message: string, commitHashes: string[]) => {
-  const [subject, ...body] = message.split("\n");
-  const hashes = commitHashes.map((hash) => hash.slice(0, clickableCommitHashLength)).join(", ");
-  return [`${subject} (${hashes})`, ...body].join("\n");
+  const [subject, ...body] = message.split('\n');
+  const hashes = commitHashes.map((hash) => hash.slice(0, clickableCommitHashLength)).join(', ');
+  return [`${subject} (${hashes})`, ...body].join('\n');
 };
 
 export const conventionalMessagesWithCommitsToChangesets = (
@@ -128,10 +140,10 @@ export const conventionalMessagesWithCommitsToChangesets = (
           return {
             name: pkg.packageJson.name,
             type: isBreakingChange(entry.changelogMessage)
-              ? "major"
-              : entry.changelogMessage.startsWith("feat")
-                ? "minor"
-                : "patch",
+              ? 'major'
+              : entry.changelogMessage.startsWith('feat')
+                ? 'minor'
+                : 'patch',
           };
         }),
         summary: commitSummary(entry.changelogMessage, entry.commitHashes),
@@ -146,7 +158,7 @@ export const gitFetch = (branch: string) => {
 };
 
 export const getCurrentBranch = () => {
-  return execSync("git rev-parse --abbrev-ref HEAD").toString().trim();
+  return execSync('git rev-parse --abbrev-ref HEAD').toString().trim();
 };
 
 // This could be running on the main branch or on a branch that was created from the main branch.
@@ -158,22 +170,29 @@ export const getCommitsSinceRef = (branch: string) => {
   let sinceRef = `origin/${branch}`;
   if (currentBranch === branch) {
     try {
-      sinceRef = execSync("git describe --tags --abbrev=0").toString();
+      sinceRef = execSync('git describe --tags --abbrev=0').toString();
     } catch {
       console.log(
         "No git tags found, using repo's first commit for automated change detection. Note: this may take a while.",
       );
-      sinceRef = execSync("git rev-list --max-parents=0 HEAD").toString();
+      sinceRef = execSync('git rev-list --max-parents=0 HEAD').toString();
     }
   }
 
   sinceRef = sinceRef.trim();
 
-  return execSync(`git rev-list --ancestry-path ${sinceRef}...HEAD`).toString().split("\n").filter(Boolean).reverse();
+  return execSync(`git rev-list --ancestry-path ${sinceRef}...HEAD`)
+    .toString()
+    .split('\n')
+    .filter(Boolean)
+    .reverse();
 };
 
 const compareChangeSet = (a: Changeset, b: Changeset): boolean => {
-  return a.summary.replace(/\n$/, "") === b.summary && JSON.stringify(a.releases) == JSON.stringify(b.releases);
+  return (
+    a.summary.replace(/\n$/, '') === b.summary &&
+    JSON.stringify(a.releases) == JSON.stringify(b.releases)
+  );
 };
 
 export const difference = (a: Changeset[], b: Changeset[]): Changeset[] => {
