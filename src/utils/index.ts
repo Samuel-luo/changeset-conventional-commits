@@ -46,45 +46,18 @@ export const isConventionalCommit = (commit: string) => {
   return defaultCommitTypes.some((commitType) => commit.match(new RegExp(`^${commitType.type}(?:(.*))?!?:`)));
 };
 
-/* Attempts to associate non-conventional commits to the nearest conventional commit */
 export const associateCommitsToConventionalCommitMessages = (commits: Commit[]): ConventionalMessagesToCommits[] => {
   return commits.reduce((acc, curr) => {
-    if (!acc.length) {
-      return [
-        {
-          changelogMessage: curr.commitMessage,
-          commitHashes: [curr.commitHash],
-        },
-      ];
+    if (!isConventionalCommit(curr.commitMessage)) {
+      return acc;
     }
-
-    if (isConventionalCommit(curr.commitMessage)) {
-      if (isConventionalCommit(acc[acc.length - 1].changelogMessage)) {
-        return [
-          ...acc,
-          {
-            changelogMessage: curr.commitMessage,
-            commitHashes: [curr.commitHash],
-          },
-        ];
-      } else {
-        return [
-          ...acc.slice(0, acc.length - 1),
-          {
-            changelogMessage: curr.commitMessage,
-            commitHashes: [...acc[acc.length - 1].commitHashes, curr.commitHash],
-          },
-        ];
-      }
-    } else {
-      return [
-        ...acc.slice(0, acc.length - 1),
-        {
-          ...acc[acc.length - 1],
-          commitHashes: [...acc[acc.length - 1].commitHashes, curr.commitHash],
-        },
-      ];
-    }
+    return [
+      ...acc,
+      {
+        changelogMessage: curr.commitMessage,
+        commitHashes: [curr.commitHash],
+      },
+    ];
   }, [] as ConventionalMessagesToCommits[]);
 };
 
@@ -126,6 +99,9 @@ export const conventionalMessagesWithCommitsToChangesets = (
   const nestedPackagePaths = packagePaths.map((item) => item.relativePath).filter(Boolean);
   return conventionalMessagesToCommits
     .map((entry) => {
+      if (!isConventionalCommit(entry.changelogMessage)) {
+        return null;
+      }
       const filesChanged = getFilesChangedSince({
         from: entry.commitHashes[0],
         to: entry.commitHashes[entry.commitHashes.length - 1],
