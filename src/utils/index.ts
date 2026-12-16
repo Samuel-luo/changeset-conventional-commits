@@ -3,7 +3,7 @@
 // Released under the MIT License. See LICENSE.
 import type { Changeset } from "@changesets/types";
 import { execSync } from "child_process";
-import type { ManyPkgPackage } from "../types/index.js";
+import type { ManyPkgPackage } from "../types/index.ts";
 
 interface Commit {
   commitHash: string;

@@ -13,7 +13,7 @@ import {
   conventionalMessagesWithCommitsToChangesets,
   difference,
   getCommitsSinceRef,
-} from "./utils/index.js";
+} from "./utils/index.ts";
 
 const CHANGESET_CONFIG_LOCATION = path.join(".changeset", "config.json");
 

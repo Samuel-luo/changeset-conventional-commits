@@ -63,9 +63,10 @@ pnpm test
 pnpm lint
 pnpm fmt
 pnpm build
+pnpm changeset:gen
 ```
 
-Vite 把 `src/index.ts` 打成 Node 命令 `dist/index.js`。Oxfmt 负责格式，Oxlint 负责检查。
+`pnpm changeset:gen` 直接执行 `src/index.ts` 生成 changeset。Vite 把 `src/index.ts` 打成发布用的 `dist/index.js`。Oxfmt 负责格式，Oxlint 负责检查。
 
 ## 发布
 

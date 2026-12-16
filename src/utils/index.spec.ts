@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ChangesetConventionalCommit } from "../types/index.js";
+import type { ChangesetConventionalCommit } from "../types/index.ts";
 import {
   associateCommitsToConventionalCommitMessages,
   difference,
@@ -9,7 +9,7 @@ import {
   isBreakingChange,
   isConventionalCommit,
   relativePackagePath,
-} from "../utils/index.js";
+} from "../utils/index.ts";
 
 describe("is-breaking", () => {
   it("correctly identifies a breaking change", () => {
