@@ -45,8 +45,10 @@ jobs:
       - name: Create Release Pull Request or Publish
         uses: changesets/action@v2.1.2
         with:
-          pr-title: 'chore: version package'
-          commit-message: 'chore: version package'
+          pr-title: "chore: version package"
+          commit-message: "chore: version package"
           version-script: pnpm ci:version
           publish-script: pnpm ci:publish
+          create-github-releases: false
+          push-git-tags: true
           github-token: ${{ secrets.GITHUB_TOKEN }}

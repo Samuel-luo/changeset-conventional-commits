@@ -93,6 +93,6 @@ pnpm changeset:gen
 
 合并到 `main` 后，[`.github/workflows/release.yml`](.github/workflows/release.yml) 负责发版。[Changesets](https://github.com/changesets/changesets) 的 `commit` 为 `false`，版本提交由这个工作流完成。
 
-`main` 上还有未消费的 `.changeset/*.md` 时，工作流开一个标题为 `chore: version package` 的 PR，更新 `package.json` 和 `CHANGELOG.md`，并删掉这些 markdown。合并该 PR 后，工作流把 `@samuelluo/changeset-conventional-commits-root` 发到 npm。版本 PR 未合并时再推新的 markdown，同一个 PR 会把新旧 changeset 合在一起重算版本，不会直接发布。
+`main` 上还有未消费的 `.changeset/*.md` 时，工作流开一个标题为 `chore: version package` 的 PR，更新 `package.json` 和 `CHANGELOG.md`，并删掉这些 markdown。合并该 PR 后，工作流把 `@samuelluo/changeset-conventional-commits-root` 发到 npm，并推送 `v` 加版本号的 git tag。GitHub Release 保持关闭，tag 不附带 Source code 压缩包。版本 PR 未合并时再推新的 markdown，同一个 PR 会把新旧 changeset 合在一起重算版本，不会直接发布。
 
 这个包把符合规则的提交写成 changeset，再由 GitHub Actions 升版本并发布。
