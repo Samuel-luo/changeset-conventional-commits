@@ -1,6 +1,6 @@
 {
   "name": "@samuelluo/changeset-conventional-commits-root",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Generate Changesets from conventional commits, including a package at the repository root",
   "keywords": [
     "changeset",
