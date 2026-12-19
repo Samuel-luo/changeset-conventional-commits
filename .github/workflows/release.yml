@@ -42,13 +42,22 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Create GitHub App Token
+        uses: actions/create-github-app-token@v3.5.0
+        id: app-token
+        with:
+          client-id: ${{ vars.CHANGESET_ROBOT_APP_CLIENT_ID }}
+          private-key: ${{ secrets.CHANGESET_ROBOT_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
       - name: Create Release Pull Request or Publish
         uses: changesets/action@v2.1.2
         with:
-          pr-title: 'chore: version package'
-          commit-message: 'chore: version package'
+          pr-title: "chore: version package"
+          commit-message: "chore: version package"
           version-script: pnpm ci:version
           publish-script: pnpm ci:publish
           create-github-releases: false
           push-git-tags: true
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+          github-token: ${{ steps.app-token.outputs.token }}

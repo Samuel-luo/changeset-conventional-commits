@@ -1,8 +1,8 @@
-name: Pull request
+name: CI
 
 on:
   pull_request:
-    branches: ['main']
+    branches: ["main"]
 
 permissions: {}
 
