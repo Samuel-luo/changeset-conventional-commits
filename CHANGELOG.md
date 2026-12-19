@@ -1,5 +1,11 @@
 # @samuelluo/changeset-conventional-commits-root
 
+## 1.1.1
+
+### Patch Changes
+
+- [`3d52346`](https://github.com/Samuel-luo/changeset-conventional-commits/commit/3d5234601318b965349fd2617952fd642e51a11466ac41eba0010c7d868d6cd2) - update docs for en
+
 ## 1.1.0
 
 ### Minor Changes
