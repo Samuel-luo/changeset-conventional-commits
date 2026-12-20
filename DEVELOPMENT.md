@@ -30,6 +30,8 @@ pnpm typecheck
 pnpm test
 ```
 
+`pnpm install` also sets up Husky. On commit, lint-staged formats staged files with `oxfmt` and lints staged JavaScript and TypeScript files with `oxlint`.
+
 ## Generate a changeset
 
 ```sh

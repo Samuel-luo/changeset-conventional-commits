@@ -30,6 +30,8 @@ pnpm typecheck
 pnpm test
 ```
 
+`pnpm install` 还会装好 Husky。提交时 lint-staged 会用 `oxfmt` 格式化已暂存文件，并用 `oxlint` 检查已暂存的 JavaScript 和 TypeScript 文件。
+
 ## 生成 changeset
 
 ```sh
