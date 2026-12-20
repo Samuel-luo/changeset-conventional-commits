@@ -4,6 +4,7 @@ English | [中文](./README.zh.md)
 - [Install](#install)
 - [Usage](#usage)
 - [Development](#development)
+- [Contributing](#contributing)
 
 ```mermaid
 flowchart TD
@@ -59,5 +60,9 @@ Commits that match the rules above and that changed files in a package write mar
 ## Development
 
 See [DEVELOPMENT.md](./DEVELOPMENT.md).
+
+## Contributing
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md). Questions and ideas go to Discussions. Bugs and feature requests go to Issues. Code changes go to pull requests. An issue is optional.
 
 This package writes matching commits as Changesets for packages at the repository root and in subdirectories.

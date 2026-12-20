@@ -4,6 +4,7 @@
 - [安装](#安装)
 - [使用](#使用)
 - [开发](#开发)
+- [贡献](#贡献)
 
 ```mermaid
 flowchart TD
@@ -59,5 +60,9 @@ npx changeset-conventional
 ## 开发
 
 见 [DEVELOPMENT.zh.md](./DEVELOPMENT.zh.md)。
+
+## 贡献
+
+见 [CONTRIBUTING.zh.md](./CONTRIBUTING.zh.md)。提问和想法走 Discussions。缺陷和功能需求走 Issue。代码改动走 pull request。Issue 可选。
 
 这个包根据 conventional commits，为仓库根目录和子目录中的包生成 Changesets。
