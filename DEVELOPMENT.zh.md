@@ -30,6 +30,8 @@ pnpm typecheck
 pnpm test
 ```
 
+`pnpm install` 还会装好 Husky。提交时 lint-staged 会用 `oxfmt` 格式化已暂存文件，并用 `oxlint` 检查已暂存的 JavaScript 和 TypeScript 文件。
+
 ## 生成 changeset
 
 ```sh
@@ -40,7 +42,7 @@ pnpm changeset:gen
 
 ## Pull request
 
-打开 pull request 后，[`.github/workflows/ci.yml`](.github/workflows/ci.yml) 在 Node.js 22 和 24 上跑格式、lint、类型检查、测试和构建，由 `alls-green` 汇总。
+打开 pull request 后，[`.github/workflows/ci.yml`](.github/workflows/ci.yml) 运行 PR CI：在 Node.js 22 和 24 上跑格式、lint、类型检查、测试和构建，由 `alls-green` 汇总。
 
 ## 发布
 

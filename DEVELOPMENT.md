@@ -30,6 +30,8 @@ pnpm typecheck
 pnpm test
 ```
 
+`pnpm install` also sets up Husky. On commit, lint-staged formats staged files with `oxfmt` and lints staged JavaScript and TypeScript files with `oxlint`.
+
 ## Generate a changeset
 
 ```sh
@@ -40,7 +42,7 @@ This command runs `src/index.ts` directly. Commit the generated `.changeset/*.md
 
 ## Pull request
 
-After you open a pull request, [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs format, lint, typecheck, test, and build on Node.js 22 and 24. `alls-green` aggregates the results.
+After you open a pull request, [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs PR CI: format, lint, typecheck, test, and build on Node.js 22 and 24. `alls-green` aggregates the results.
 
 ## Release
 

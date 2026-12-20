@@ -40,7 +40,8 @@
     "fmt:check": "oxfmt --check",
     "typecheck": "tsc --noEmit",
     "ci:version": "changeset version && pnpm install --lockfile-only",
-    "ci:publish": "changeset publish"
+    "ci:publish": "changeset publish",
+    "prepare": "husky"
   },
   "dependencies": {
     "@changesets/read": "^1.1.0",
@@ -52,11 +53,17 @@
     "@changesets/cli": "^3.1.0",
     "@changesets/types": "^7.1.0",
     "@types/node": "^24.19.5",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
     "oxfmt": "^0.83.0",
     "oxlint": "^1.98.0",
     "typescript": "~5.9.3",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"
+  },
+  "lint-staged": {
+    "*": "oxfmt --no-error-on-unmatched-pattern",
+    "*.{js,mjs,cjs,ts,mts,cts}": "oxlint"
   },
   "engines": {
     "node": "^22.11 || ^24 || >=26"
