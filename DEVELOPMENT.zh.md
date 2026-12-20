@@ -40,7 +40,7 @@ pnpm changeset:gen
 
 ## Pull request
 
-打开 pull request 后，[`.github/workflows/ci.yml`](.github/workflows/ci.yml) 在 Node.js 22 和 24 上跑格式、lint、类型检查、测试和构建，由 `alls-green` 汇总。
+打开 pull request 后，[`.github/workflows/ci.yml`](.github/workflows/ci.yml) 运行 PR CI：在 Node.js 22 和 24 上跑格式、lint、类型检查、测试和构建，由 `alls-green` 汇总。
 
 ## 发布
 
