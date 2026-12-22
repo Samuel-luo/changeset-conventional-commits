@@ -1,5 +1,11 @@
 # @samuelluo/changeset-conventional-commits-root
 
+## 1.2.0
+
+### Minor Changes
+
+- [#6](https://github.com/Samuel-luo/changeset-conventional-commits/pull/6) [`8999a07`](https://github.com/Samuel-luo/changeset-conventional-commits/commit/8999a0729174d58f245f43361cc30367227db613456f0b1cb1f74544bc108b99) - Generate changesets from commits since the last release tag, skip merge commits, and rebuild existing changeset files on each run. Stop when the current branch is behind main unless `--skip-behind-check` is passed. Omit commit hashes from summaries when `--no-hash` is passed.
+
 ## 1.1.1
 
 ### Patch Changes
