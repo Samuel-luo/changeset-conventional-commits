@@ -13,5 +13,4 @@ Commands or steps a reviewer can run.
 ## Checklist
 
 - [ ] Local checks in DEVELOPMENT.md pass
-- [ ] Commits use Conventional Commits, or this is the unprefixed changeset commit
-- [ ] `.changeset/*.md` is included when the change should appear in the changelog
+- [ ] Commits use Conventional Commits

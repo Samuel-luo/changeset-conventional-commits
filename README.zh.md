@@ -55,7 +55,7 @@ pnpm exec changeset-conventional
 npx changeset-conventional
 ```
 
-符合上面规则、并且改过包里文件的提交，会在 `.changeset/` 下写出 markdown。说明的第一行末尾带 7 位 commit hash，正文留在后面。
+符合上面规则、并且改过包里文件的提交，会在 `.changeset/` 下写出 markdown。merge commit 不生成 changeset。如果当前分支落后于 `main`，命令会停止并提示先 rebase 或 merge。需要跳过这项检查时，加上 `--skip-behind-check`。通过检查后，会先清掉已生成的 changeset，再按当前分支最近一个版本 tag 重新生成。说明的第一行末尾默认带 7 位 commit hash，正文留在后面。加上 `--no-hash` 后不写 hash。
 
 ## 开发
 

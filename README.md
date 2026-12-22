@@ -55,7 +55,7 @@ pnpm exec changeset-conventional
 npx changeset-conventional
 ```
 
-Commits that match the rules above and that changed files in a package write markdown under `.changeset/`. The first line of the description ends with a 7-character commit hash, and the body stays after it.
+Commits that match the rules above and that changed files in a package write markdown under `.changeset/`. Merge commits do not generate a changeset. If the current branch is behind `main`, the command stops and asks you to rebase or merge first. Pass `--skip-behind-check` to skip that check. After that check, each run clears previously generated changesets, then writes them again from the latest release tag on the current branch. The first line of the description ends with a 7-character commit hash by default, and the body stays after it. Pass `--no-hash` to omit the hash.
 
 ## Development
 

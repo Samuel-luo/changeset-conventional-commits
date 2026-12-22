@@ -3,6 +3,8 @@
 // Released under the MIT License. See LICENSE.
 import type { Changeset } from '@changesets/types';
 import { execSync } from 'child_process';
+import fs from 'fs';
+import path from 'path';
 import type { ManyPkgPackage } from '../types/index.ts';
 
 interface Commit {
@@ -111,17 +113,24 @@ export const fileBelongsToPackage = (
 // GitHub and GitLab turn a commit SHA of at least 7 hex characters into a link.
 const clickableCommitHashLength = 7;
 
-export const commitSummary = (message: string, commitHashes: string[]) => {
+export const commitSummary = (message: string, commitHashes: string[], includeHash = true) => {
   const [subject, ...body] = message.split('\n');
+  if (!includeHash) {
+    return [subject, ...body].join('\n');
+  }
   const hashes = commitHashes.map((hash) => hash.slice(0, clickableCommitHashLength)).join(', ');
   return [`${subject} (${hashes})`, ...body].join('\n');
 };
 
 export const conventionalMessagesWithCommitsToChangesets = (
   conventionalMessagesToCommits: ConventionalMessagesToCommits[],
-  options: { ignoredFiles?: (string | RegExp)[]; packages: ManyPkgPackage[] },
+  options: {
+    ignoredFiles?: (string | RegExp)[];
+    packages: ManyPkgPackage[];
+    includeHash?: boolean;
+  },
 ) => {
-  const { ignoredFiles = [], packages } = options;
+  const { ignoredFiles = [], packages, includeHash = true } = options;
   const repoRoot = getRepoRoot();
   const packagePaths = packages.map((pkg) => ({
     pkg,
@@ -156,7 +165,7 @@ export const conventionalMessagesWithCommitsToChangesets = (
                 : 'patch',
           };
         }),
-        summary: commitSummary(entry.changelogMessage, entry.commitHashes),
+        summary: commitSummary(entry.changelogMessage, entry.commitHashes, includeHash),
         packagesChanged,
       };
     })
@@ -164,47 +173,54 @@ export const conventionalMessagesWithCommitsToChangesets = (
 };
 
 export const gitFetch = (branch: string) => {
-  execSync(`git fetch origin ${branch}`);
+  execSync(`git fetch origin ${branch} --tags`);
 };
 
-export const getCurrentBranch = () => {
-  return execSync('git rev-parse --abbrev-ref HEAD').toString().trim();
+export const assertBranchUpToDateWithBase = (branch: string) => {
+  gitFetch(branch);
+  const behindCount = Number(
+    execSync(`git rev-list --count HEAD..origin/${branch}`).toString().trim(),
+  );
+  if (behindCount > 0) {
+    throw new Error(
+      `当前分支落后于 ${branch}，请先 rebase 或 merge ${branch} 后再生成 changeset。`,
+    );
+  }
 };
 
-// This could be running on the main branch or on a branch that was created from the main branch.
-// If this is running on the main branch, we want to get all commits since the last release.
-// If this is running on a branch that was created from the main branch, we want to get all commits since the branch was created.
+const lastReleaseRef = () => {
+  try {
+    return execSync('git describe --tags --abbrev=0').toString().trim();
+  } catch {
+    console.log(
+      "No git tags found, using repo's first commit for automated change detection. Note: this may take a while.",
+    );
+    return execSync('git rev-list --max-parents=0 HEAD').toString().trim();
+  }
+};
+
+// Always look at commits since the last release tag, including after those commits are already on main.
 export const getCommitsSinceRef = (branch: string) => {
   gitFetch(branch);
-  const currentBranch = getCurrentBranch();
-  let sinceRef = `origin/${branch}`;
-  if (currentBranch === branch) {
-    try {
-      sinceRef = execSync('git describe --tags --abbrev=0').toString();
-    } catch {
-      console.log(
-        "No git tags found, using repo's first commit for automated change detection. Note: this may take a while.",
-      );
-      sinceRef = execSync('git rev-list --max-parents=0 HEAD').toString();
-    }
-  }
+  const sinceRef = lastReleaseRef();
 
-  sinceRef = sinceRef.trim();
-
-  return execSync(`git rev-list --ancestry-path ${sinceRef}...HEAD`)
+  return execSync(`git rev-list --no-merges --ancestry-path ${sinceRef}...HEAD`)
     .toString()
     .split('\n')
     .filter(Boolean)
     .reverse();
 };
 
-const compareChangeSet = (a: Changeset, b: Changeset): boolean => {
-  return (
-    a.summary.replace(/\n$/, '') === b.summary &&
-    JSON.stringify(a.releases) == JSON.stringify(b.releases)
-  );
-};
+export const clearGeneratedChangesets = (cwd: string) => {
+  const changesetDir = path.join(cwd, '.changeset');
+  if (!fs.existsSync(changesetDir)) {
+    return;
+  }
 
-export const difference = (a: Changeset[], b: Changeset[]): Changeset[] => {
-  return a.filter((changeA) => !b.some((changeB) => compareChangeSet(changeA, changeB)));
+  for (const file of fs.readdirSync(changesetDir)) {
+    if (!file.endsWith('.md') || file === 'README.md') {
+      continue;
+    }
+    fs.unlinkSync(path.join(changesetDir, file));
+  }
 };
