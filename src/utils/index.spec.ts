@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import type { ChangesetConventionalCommit } from '../types/index.ts';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
 import {
   associateCommitsToConventionalCommitMessages,
+  clearGeneratedChangesets,
   commitSummary,
-  difference,
   fileBelongsToPackage,
   getRepoRoot,
   gitFetch,
@@ -247,71 +249,27 @@ describe('commit-summary', () => {
       'feat: add something (0123456)\n\nMore detail.',
     );
   });
+
+  it('omits the hash when includeHash is false', () => {
+    expect(commitSummary('feat: add something\n\nMore detail.', [hash], false)).toEqual(
+      'feat: add something\n\nMore detail.',
+    );
+  });
 });
 
-describe('difference', () => {
-  const changesets = [
-    {
-      releases: [
-        { name: 'changeset-cc-test-01', type: 'minor' },
-        { name: 'changeset-cc-test-02', type: 'minor' },
-      ],
-      summary: 'feat: add cli helper and flags',
-      packagesChanged: [
-        {
-          dir: '/z/merge-requests/changeset-conventional-commits/packages/test-01',
-          relativeDir: 'packages/test-01',
-          packageJson: {},
-        },
-        {
-          dir: '/z/merge-requests/changeset-conventional-commits/packages/test-02',
-          relativeDir: 'packages/test-02',
-          packageJson: {},
-        },
-      ],
-    },
-    {
-      releases: [{ name: 'changeset-cc-test-01', type: 'minor' }],
-      summary: 'docs(changeset-cc-test-01): add update #2 and #3',
-      packagesChanged: [
-        {
-          dir: '/z/merge-requests/changeset-conventional-commits/packages/test-01',
-          relativeDir: 'packages/test-01',
-          packageJson: {},
-        },
-      ],
-    },
-  ] as ChangesetConventionalCommit[];
+describe('clear-generated-changesets', () => {
+  it('removes generated markdown and keeps config and readme', () => {
+    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'changeset-clear-'));
+    const changesetDir = path.join(cwd, '.changeset');
+    fs.mkdirSync(changesetDir);
+    fs.writeFileSync(path.join(changesetDir, 'config.json'), '{}');
+    fs.writeFileSync(path.join(changesetDir, 'README.md'), '# Changesets\n');
+    fs.writeFileSync(path.join(changesetDir, 'old-change.md'), 'feat: old\n');
 
-  const currentChangesets = [
-    {
-      releases: [
-        { name: 'changeset-cc-test-01', type: 'minor' },
-        { name: 'changeset-cc-test-02', type: 'minor' },
-      ],
-      summary: 'feat: add cli helper and flags',
-      packagesChanged: [
-        {
-          dir: '/z/merge-requests/changeset-conventional-commits/packages/test-01',
-          relativeDir: 'packages/test-01',
-          packageJson: {},
-        },
-        {
-          dir: '/z/merge-requests/changeset-conventional-commits/packages/test-02',
-          relativeDir: 'packages/test-02',
-          packageJson: {},
-        },
-      ],
-    },
-  ] as ChangesetConventionalCommit[];
+    clearGeneratedChangesets(cwd);
 
-  it('correctly detects equal changesets *without* trailing new line/line break within `summary`', () => {
-    expect(difference(changesets, currentChangesets)).toEqual([changesets[1]]);
-  });
-
-  it('correctly detects equal changesets *with* trailing new line/line break within `summary`', () => {
-    changesets[0].summary += '\n';
-    expect(difference(changesets, currentChangesets)).toEqual([changesets[1]]);
+    expect(fs.readdirSync(changesetDir).sort()).toEqual(['README.md', 'config.json']);
+    fs.rmSync(cwd, { recursive: true, force: true });
   });
 });
 
