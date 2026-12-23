@@ -10,10 +10,8 @@ English | [中文](./DEVELOPMENT.zh.md)
 flowchart TD
   A[Change code and run checks] --> B[Pull request passes alls-green]
   B --> C[Merge to main]
-  C --> D[Release opens a changeset PR]
-  D --> E[Merge the changeset PR]
-  E --> F[Release opens a version PR]
-  F --> G[Merge the version PR, then publish to npm]
+  C --> D[Release opens a version PR]
+  D --> E[Merge the version PR, then publish to npm]
 ```
 
 ## Local setup
@@ -48,8 +46,8 @@ After you open a pull request, [`.github/workflows/ci.yml`](.github/workflows/ci
 
 After a merge to `main`, [`.github/workflows/release.yml`](.github/workflows/release.yml) handles the release. [Changesets](https://github.com/changesets/changesets) has `commit` set to `false`, so this workflow creates the version commit.
 
-After `main` updates, the workflow reads Conventional Commits since the last release tag and opens a PR titled `chore: generate changesets`. Later updates to `main` regenerate that same PR from the current `main`. The PR contains only `.changeset/*.md`.
+After `main` updates, the workflow reads Conventional Commits since the last release tag, bumps the package version, and opens a PR titled `chore: version package`. Later updates to `main` regenerate that same PR from the current `main`. The PR updates `package.json` and `CHANGELOG.md`.
 
-After the changeset PR is merged, `main` still has unconsumed `.changeset/*.md` files. The workflow opens a PR titled `chore: version package`, updates `package.json` and `CHANGELOG.md`, and deletes those markdown files. After that PR is merged, the workflow publishes `@samuelluo/changeset-conventional-commits-root` to npm and pushes a git tag of `v` plus the version. GitHub Releases stay off, and the tag does not include Source code archives. If new changesets land while the version PR is still open, the same PR recalculates the version from the old and new changesets and does not publish yet.
+After that PR is merged, the workflow publishes `@samuelluo/changeset-conventional-commits-root` to npm and pushes a git tag of `v` plus the version. GitHub Releases stay off, and the tag does not include Source code archives. If `main` updates while the version PR is still open, the same PR recalculates the version and does not publish yet.
 
 This repo generates a changeset from matching commits, then GitHub Actions bumps the version and publishes the package.

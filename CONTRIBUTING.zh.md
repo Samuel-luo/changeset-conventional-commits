@@ -51,7 +51,7 @@ flowchart TD
 
 提交说明使用 [Conventional Commits](https://www.conventionalcommits.org/)：`feat:`、`fix:`、`perf:`、`revert:`，或带 `!` / `BREAKING CHANGE:` 的破坏性变更。
 
-本地开发不生成 changeset。`main` 更新后，GitHub Actions 会按上次发版 tag 打开 changeset PR。详见 [DEVELOPMENT.zh.md](./DEVELOPMENT.zh.md)。
+本地开发不生成 changeset。`main` 更新后，GitHub Actions 会按上次发版 tag 打开版本 PR。详见 [DEVELOPMENT.zh.md](./DEVELOPMENT.zh.md)。
 
 ## 打开 Pull request
 

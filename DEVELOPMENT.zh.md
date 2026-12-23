@@ -10,10 +10,8 @@
 flowchart TD
   A[改代码并跑检查] --> B[Pull request 通过 alls-green]
   B --> C[合并到 main]
-  C --> D[Release 生成 changeset PR]
-  D --> E[合并 changeset PR]
-  E --> F[Release 开版本 PR]
-  F --> G[合并版本 PR 后发布到 npm]
+  C --> D[Release 开版本 PR]
+  D --> E[合并版本 PR 后发布到 npm]
 ```
 
 ## 本地环境
@@ -48,8 +46,8 @@ pnpm test
 
 合并到 `main` 后，[`.github/workflows/release.yml`](.github/workflows/release.yml) 负责发版。[Changesets](https://github.com/changesets/changesets) 的 `commit` 为 `false`，版本提交由这个工作流完成。
 
-`main` 更新后，工作流读取上次发版 tag 之后的 Conventional Commits，开一个标题为 `chore: generate changesets` 的 PR。之后 `main` 再有更新，同一个 PR 会按当前 `main` 重新生成。这个 PR 只包含 `.changeset/*.md`。
+`main` 更新后，工作流读取上次发版 tag 之后的 Conventional Commits，升高版本，并开一个标题为 `chore: version package` 的 PR。之后 `main` 再有更新，同一个 PR 会按当前 `main` 重新生成。这个 PR 更新 `package.json` 和 `CHANGELOG.md`。
 
-合并 changeset PR 后，`main` 上还有未消费的 `.changeset/*.md`。工作流开一个标题为 `chore: version package` 的 PR，更新 `package.json` 和 `CHANGELOG.md`，并删掉这些 markdown。合并该 PR 后，工作流把 `@samuelluo/changeset-conventional-commits-root` 发到 npm，并推送 `v` 加版本号的 git tag。GitHub Release 保持关闭，tag 不附带 Source code 压缩包。版本 PR 未合并时再合入新的 changeset，同一个 PR 会把新旧 changeset 合在一起重算版本，不会直接发布。
+合并该 PR 后，工作流把 `@samuelluo/changeset-conventional-commits-root` 发到 npm，并推送 `v` 加版本号的 git tag。GitHub Release 保持关闭，tag 不附带 Source code 压缩包。版本 PR 未合并时 `main` 再有更新，同一个 PR 会重算版本，不会直接发布。
 
 这个仓库把符合规则的提交写成 changeset，再由 GitHub Actions 升版本并发布。

@@ -51,7 +51,7 @@ External contributors fork the repository, then create a branch from the latest 
 
 Use [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `perf:`, `revert:`, or a breaking change with `!` or `BREAKING CHANGE:`.
 
-Local development does not generate a changeset. After `main` updates, GitHub Actions opens a changeset PR from the last release tag. See [DEVELOPMENT.md](./DEVELOPMENT.md).
+Local development does not generate a changeset. After `main` updates, GitHub Actions opens a version PR from the last release tag. See [DEVELOPMENT.md](./DEVELOPMENT.md).
 
 ## Open a pull request
 
